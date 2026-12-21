@@ -34,6 +34,8 @@ Provider slugs are the ones in the provider's URL on verifieddose.com, for examp
 
 ## Install
 
+The package is on PyPI: https://pypi.org/project/verifieddose-mcp/
+
 ```bash
 pip install verifieddose-mcp
 ```
