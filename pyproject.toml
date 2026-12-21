@@ -1,0 +1,27 @@
+[project]
+name = "verifieddose-mcp"
+version = "0.1.0"
+description = "MCP server for US GLP-1 telehealth prices read and dated by VerifiedDose"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "VerifiedDose" }]
+requires-python = ">=3.10"
+dependencies = ["mcp>=2,<3", "httpx>=0.27"]
+keywords = ["mcp", "glp-1", "semaglutide", "tirzepatide", "telehealth", "prices", "open-data"]
+
+[project.urls]
+Homepage = "https://verifieddose.com/data/"
+Source = "https://github.com/verifieddose/verifieddose-mcp"
+
+[project.scripts]
+verifieddose-mcp = "verifieddose_mcp.server:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/verifieddose_mcp"]

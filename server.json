@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.verifieddose/verifieddose-mcp",
+  "description": "US GLP-1 telehealth prices read on each provider's own page, every figure dated.",
+  "repository": {
+    "url": "https://github.com/verifieddose/verifieddose-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "verifieddose-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
