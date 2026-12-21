@@ -1,0 +1,733 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VerifiedDose GLP-1 telehealth prices",
+    "version": "1.0.0",
+    "summary": "US GLP-1 telehealth prices read on each provider's own page, every figure dated.",
+    "description": "Read-only. No key. Every price carries the date we read it on the provider's own page. Sale, coupon, first-month and illustrative figures are not included. A total is given only where the membership fee is verified. This is a price list, not medical advice. Data under CC BY 4.0: credit VerifiedDose with a link to https://verifieddose.com.",
+    "contact": {
+      "name": "VerifiedDose",
+      "url": "https://verifieddose.com/contact/"
+    },
+    "license": {
+      "name": "CC BY 4.0 (data)",
+      "identifier": "CC-BY-4.0"
+    },
+    "x-logo": {
+      "url": "https://verifieddose.com/static/brand/mark-512.png"
+    }
+  },
+  "externalDocs": {
+    "description": "How to read the data",
+    "url": "https://verifieddose.com/data/"
+  },
+  "servers": [
+    {
+      "url": "https://verifieddose.com/api/v1"
+    }
+  ],
+  "paths": {
+    "/prices/": {
+      "get": {
+        "operationId": "listPrices",
+        "summary": "Standing prices we compare, one row per plan",
+        "description": "Ordered by a year at standing rates, cheapest first; rows with a verified all-in total come before medication-only rows. Up to 500 rows.",
+        "parameters": [
+          {
+            "name": "drug",
+            "in": "query",
+            "required": false,
+            "description": "Drug slug, e.g. semaglutide, tirzepatide, wegovy.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "description": "Provider slug, as in its verifieddose.com URL.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compounded",
+            "in": "query",
+            "required": false,
+            "description": "Compounded only, or brand-name only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "required": false,
+            "description": "month-to-month, or a commitment in months (1 to 99).",
+            "schema": {
+              "type": "string",
+              "pattern": "^(month-to-month|[1-9][0-9]?)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "At most 500.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "data"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PriceRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/providers/": {
+      "get": {
+        "operationId": "listProviders",
+        "summary": "Providers listed on the site, with fee and published findings",
+        "responses": {
+          "200": {
+            "description": "Provider rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "data"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProviderRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/offers-ending/": {
+      "get": {
+        "operationId": "listOffersEnding",
+        "summary": "Dated terms that end or change on or after a day",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "First day, YYYY-MM-DD. Default today.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dated terms, without amounts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "data"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EndingRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "required": [
+          "source",
+          "site",
+          "licence",
+          "licence_url",
+          "attribution",
+          "docs"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licence": {
+            "type": "string",
+            "const": "CC BY 4.0"
+          },
+          "licence_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "dataset_doi": {
+            "type": "string",
+            "format": "uri"
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data_as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Latest stored read date among the matching records, before `limit` is applied. For providers it includes plan reads and membership-fee dates."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Rows in this response."
+          }
+        }
+      },
+      "PriceRow": {
+        "type": "object",
+        "required": [
+          "provider",
+          "drug",
+          "product",
+          "compounded",
+          "plan",
+          "billing",
+          "requires_insurance",
+          "microdose",
+          "medication_price",
+          "price_unit",
+          "periods_per_year",
+          "price_conditions",
+          "membership_fee_monthly",
+          "membership_fee_up_to",
+          "membership_fee_verified_on",
+          "fee_status",
+          "total_monthly",
+          "total_is_floor",
+          "year_at_standing_rate",
+          "medication_year_at_standing_rate",
+          "verified_on",
+          "stale",
+          "source_page"
+        ],
+        "properties": {
+          "provider": {
+            "type": "object",
+            "required": [
+              "name",
+              "slug",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri",
+                "description": "Our page about it."
+              }
+            }
+          },
+          "drug": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "slug",
+              "name"
+            ],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the plan sells, where it is clear."
+          },
+          "compounded": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "description": "The plan's own label."
+          },
+          "billing": {
+            "type": "object",
+            "required": [
+              "every_months",
+              "every_days",
+              "minimum_months",
+              "commitment_months",
+              "free_to_leave"
+            ],
+            "properties": {
+              "every_months": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "every_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "minimum_months": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "commitment_months": {
+                "type": "integer"
+              },
+              "free_to_leave": {
+                "type": "boolean"
+              }
+            }
+          },
+          "requires_insurance": {
+            "type": "boolean"
+          },
+          "microdose": {
+            "type": "boolean"
+          },
+          "medication_price": {
+            "type": "string",
+            "description": "Per `price_unit`."
+          },
+          "price_unit": {
+            "type": "string",
+            "examples": [
+              "month",
+              "4 weeks"
+            ]
+          },
+          "periods_per_year": {
+            "type": "string",
+            "description": "How many `price_unit` periods fall in a year: 12, or 13 for 4 weeks."
+          },
+          "price_conditions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The provider's terms, as shown."
+          },
+          "membership_fee_monthly": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when the fee is not established; 0.00 when not charged."
+          },
+          "membership_fee_up_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Top of a published fee range."
+          },
+          "membership_fee_verified_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "fee_status": {
+            "type": "string",
+            "enum": [
+              "established",
+              "not established",
+              "not charged with this plan",
+              "visits billed separately"
+            ],
+            "description": "'not established' means we did not find the fee, not that there is none."
+          },
+          "total_monthly": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Medication plus a verified fee, for a plan billed by the month only."
+          },
+          "total_is_floor": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "year_at_standing_rate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A year at standing rates, medication plus verified fee. The sort key."
+          },
+          "medication_year_at_standing_rate": {
+            "type": "string",
+            "description": "US dollars, as a decimal string."
+          },
+          "verified_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Day we read the price."
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "source_page": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      },
+      "ProviderRow": {
+        "type": "object",
+        "required": [
+          "name",
+          "slug",
+          "url",
+          "status",
+          "model_type",
+          "legal_entity",
+          "membership_fee",
+          "membership_fee_status",
+          "care_billed_separately",
+          "one_time_fee",
+          "drugs_priced",
+          "prices_count",
+          "regulatory_flags"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "degraded"
+            ]
+          },
+          "model_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legal_entity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "membership_fee": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "amount",
+              "verified_on",
+              "scope"
+            ],
+            "properties": {
+              "amount": {
+                "type": "string",
+                "description": "US dollars, as a decimal string."
+              },
+              "verified_on": {
+                "type": "string",
+                "format": "date"
+              },
+              "scope": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "membership_fee_status": {
+            "type": "string",
+            "enum": [
+              "established",
+              "not established"
+            ]
+          },
+          "care_billed_separately": {
+            "type": "boolean"
+          },
+          "one_time_fee": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "amount",
+              "label",
+              "verified_on"
+            ],
+            "properties": {
+              "amount": {
+                "type": "string",
+                "description": "US dollars, as a decimal string."
+              },
+              "label": {
+                "type": "string"
+              },
+              "verified_on": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "drugs_priced": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prices_count": {
+            "type": "integer"
+          },
+          "regulatory_flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "kind_label",
+                "disposition",
+                "occurred_on",
+                "summary",
+                "source_url"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "kind_label": {
+                  "type": "string"
+                },
+                "disposition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "occurred_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        }
+      },
+      "EndingRow": {
+        "type": "object",
+        "description": "A dated term on a cost guide's source. No amount: the figure is on the guide.",
+        "required": [
+          "label",
+          "route",
+          "drug",
+          "guide",
+          "changes_on",
+          "change_note",
+          "terms",
+          "verified_on",
+          "source_url"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "drug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guide": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "changes_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "change_note": {
+            "type": "string"
+          },
+          "terms": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A parameter was not understood.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

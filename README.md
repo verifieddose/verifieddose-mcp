@@ -7,8 +7,8 @@
 US GLP-1 telehealth prices for AI assistants. Every price comes with the date it was read.
 
 [VerifiedDose](https://verifieddose.com) reads the prices of compounded and brand-name semaglutide and
-tirzepatide (Wegovy, Zepbound and others) on each telehealth provider's own page. It saves a
-quote and a screenshot, and it publishes each figure with the date it read it. This server lets an
+tirzepatide (Wegovy, Zepbound and others) on each telehealth provider's own page and publishes each figure with the date it read it.
+Since 10 December 2026 every new read is saved with a quote and a screenshot. This server lets an
 assistant query those prices through the public read-only API at
 `https://verifieddose.com/api/v1/`.
 
@@ -16,7 +16,7 @@ assistant query those prices through the public read-only API at
 
 | Tool | What it returns |
 |---|---|
-| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The lowest-priced eligible plans for a drug in the VerifiedDose dataset, in the API's order: a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known come back in a separate, unranked list. Insurance-only and microdose plans are left out. |
+| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The lowest-priced eligible plans for a drug in the VerifiedDose dataset, in the API's order: a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known are listed separately, in API order. Insurance-only and microdose plans are left out. |
 | `get_provider_prices(provider)` | One provider's prices, its membership fee and the regulatory findings VerifiedDose publishes, each with its date and primary source. |
 | `list_offers_ending(date=None)` | Dated terms that end or change on or after a date, such as a temporary price or a savings card, each with its source. Returns the API's offer records and source links; the figure and its terms are on the linked guide. |
 
@@ -105,7 +105,8 @@ uvx --from git+https://github.com/verifieddose/verifieddose-mcp verifieddose-mcp
 ```
 
 The server talks to `https://verifieddose.com/api/v1`. Set `VERIFIEDDOSE_API_URL` to point it
-elsewhere.
+elsewhere. The API is described in OpenAPI 3.1: `openapi.json` in this repository, and live at
+https://verifieddose.com/api/v1/openapi.json.
 
 ## Development
 
