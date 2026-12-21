@@ -84,6 +84,16 @@ project:
 claude mcp add verifieddose -- uvx verifieddose-mcp
 ```
 
+### Docker
+
+```bash
+docker build -t verifieddose-mcp .
+docker run -i --rm verifieddose-mcp
+```
+
+The image installs the PyPI release and runs the server over stdio. It needs no environment
+variables or secrets.
+
 ### From source
 
 Before a release is on PyPI, or to run the latest commit:
