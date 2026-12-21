@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.verifieddose/verifieddose-mcp -->
 
+[![verifieddose/verifieddose-mcp MCP server](https://glama.ai/mcp/servers/verifieddose/verifieddose-mcp/badges/score.svg)](https://glama.ai/mcp/servers/verifieddose/verifieddose-mcp)
+
 US GLP-1 telehealth prices for AI assistants. Every price comes with the date it was read.
 
 [VerifiedDose](https://verifieddose.com) reads the prices of compounded and brand-name semaglutide and
