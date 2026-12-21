@@ -5,7 +5,7 @@ description = "MCP server for US GLP-1 telehealth prices read and dated by Verif
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "VerifiedDose" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["mcp>=2,<3", "httpx>=0.27"]
 keywords = ["mcp", "glp-1", "semaglutide", "tirzepatide", "telehealth", "prices", "open-data"]
 

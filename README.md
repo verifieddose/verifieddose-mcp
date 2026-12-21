@@ -14,9 +14,9 @@ assistant query those prices through the public read-only API at
 
 | Tool | What it returns |
 |---|---|
-| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The cheapest prices for a drug, by a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known come back in a separate, unranked list. Insurance-only and microdose plans are left out. |
+| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The lowest-priced eligible plans for a drug in the VerifiedDose dataset, in the API's order: a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known come back in a separate, unranked list. Insurance-only and microdose plans are left out. |
 | `get_provider_prices(provider)` | One provider's prices, its membership fee and the regulatory findings VerifiedDose publishes, each with its date and primary source. |
-| `list_offers_ending(date=None)` | Dated terms that end or change on or after a date, such as a temporary price or a savings card, each with its source. No amounts: the figure and its terms are on the linked guide. |
+| `list_offers_ending(date=None)` | Dated terms that end or change on or after a date, such as a temporary price or a savings card, each with its source. Returns the API's offer records and source links; the figure and its terms are on the linked guide. |
 
 Drug slugs include `semaglutide`, `tirzepatide`, `wegovy`, `zepbound` and `oral-semaglutide`.
 Provider slugs are the ones in the provider's URL on verifieddose.com, for example `ro` or
@@ -34,23 +34,60 @@ Provider slugs are the ones in the provider's URL on verifieddose.com, for examp
 
 ## Install
 
-Claude Desktop (`claude_desktop_config.json`):
+```bash
+pip install verifieddose-mcp
+```
+
+This installs the `verifieddose-mcp` command, which runs the server over stdio. With
+[uv](https://docs.astral.sh/uv/) you can skip the install and run `uvx verifieddose-mcp`.
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), then restart Claude
+Desktop:
 
 ```json
 {
   "mcpServers": {
     "verifieddose": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/verifieddose/verifieddose-mcp", "verifieddose-mcp"]
+      "args": ["verifieddose-mcp"]
     }
   }
 }
 ```
 
-Claude Code:
+If you installed with pip, use `"command": "verifieddose-mcp"` and no `args`. If the app cannot find
+the command, give its full path (`which uvx` or `which verifieddose-mcp` prints it).
+
+### Cursor
+
+Add the same block to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` in one
+project:
+
+```json
+{
+  "mcpServers": {
+    "verifieddose": {
+      "command": "uvx",
+      "args": ["verifieddose-mcp"]
+    }
+  }
+}
+```
+
+### Claude Code
 
 ```bash
-claude mcp add verifieddose -- uvx --from git+https://github.com/verifieddose/verifieddose-mcp verifieddose-mcp
+claude mcp add verifieddose -- uvx verifieddose-mcp
+```
+
+### From source
+
+Before a release is on PyPI, or to run the latest commit:
+
+```bash
+uvx --from git+https://github.com/verifieddose/verifieddose-mcp verifieddose-mcp
 ```
 
 The server talks to `https://verifieddose.com/api/v1`. Set `VERIFIEDDOSE_API_URL` to point it
@@ -65,6 +102,13 @@ pytest
 ```
 
 The tests use a mock transport and make no network calls.
+
+## Releasing
+
+Bump the version in four places: `version` in `pyproject.toml`, both `version` fields in
+`server.json`, and `version=` in `src/verifieddose_mcp/server.py`. Commit, then push a tag that
+matches, for example `v0.1.1`. The `publish` workflow tests, builds and publishes to PyPI through
+Trusted Publishing. No token is stored in this repository.
 
 ## Licence
 
