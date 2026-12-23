@@ -34,6 +34,20 @@ Provider slugs are the ones in the provider's URL on verifieddose.com, for examp
 - Sale prices, coupon prices, first-month rates and illustrative figures are not in the data.
 - This is a price list. It is not medical advice and not a recommendation of any provider.
 
+## Use without installing
+
+VerifiedDose runs the same three tools at `https://verifieddose.com/mcp`: Streamable HTTP,
+read-only, no sign-in. It answers from the site's own data with the rules of its price pages, so
+sale, introductory, insurance-only and termless figures are never returned as a price.
+
+- Claude (web and desktop): Settings, Connectors, Add custom connector, and paste the URL.
+- Claude Code: `claude mcp add --transport http verifieddose https://verifieddose.com/mcp`
+- Cursor: `{"mcpServers": {"verifieddose": {"url": "https://verifieddose.com/mcp"}}}`
+- ChatGPT: in developer mode, add a connector with the same URL.
+
+The server allows 60 requests a minute per address and keeps request counts only. What it logs is
+on https://verifieddose.com/privacy/.
+
 ## Install
 
 The package is on PyPI: https://pypi.org/project/verifieddose-mcp/

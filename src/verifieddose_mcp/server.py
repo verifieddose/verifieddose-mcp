@@ -41,7 +41,7 @@ server = MCPServer(
     title="VerifiedDose GLP-1 telehealth prices",
     instructions=INSTRUCTIONS,
     website_url="https://verifieddose.com/data/",
-    version="0.1.0",
+    version="0.1.1",
 )
 
 
