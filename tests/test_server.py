@@ -73,3 +73,96 @@ def test_offers_ending_passes_the_date():
     result = server.offers_ending("2026-12-31", client=_client(handler))
     assert seen == {"after": "2026-12-31"}
     assert result["results"] == [{"label": "x"}]
+
+
+PROVIDERS = {
+    "meta": META,
+    "data": [
+        {"slug": "mondae", "drugs_priced": ["Semaglutide", "Tirzepatide"]},
+        {"slug": "ro", "drugs_priced": ["Wegovy", "Oral semaglutide"]},
+    ],
+}
+
+
+def test_cheapest_reports_rows_found_and_caps_the_limit():
+    rows = [_row(f"p{i}", "100.00", f"{100 + i}.00") for i in range(30)]
+
+    def handler(request):
+        return httpx.Response(200, json={"meta": META, "data": rows})
+
+    out = server.cheapest("semaglutide", limit=99, client=_client(handler))
+    assert out["rows_found"] == 30
+    assert out["rows_shown"] == 25
+    assert "5 more" in out["more"]
+    assert out["medication_only"]["rows_found"] == 0
+
+
+def test_fee_date_and_source_page_are_kept():
+    row = _row("a", "99.00", "99.00")
+    row["membership_fee_verified_on"] = "2026-12-14"
+    row["source_page"] = "https://a.example/price"
+
+    def handler(request):
+        return httpx.Response(200, json={"meta": META, "data": [row]})
+
+    (out,) = server.cheapest("semaglutide", client=_client(handler))["results"]
+    assert out["membership_fee_verified_on"] == "2026-12-14"
+    assert out["source_page"] == "https://a.example/price"
+
+
+def test_rows_drop_empty_fields():
+    def handler(request):
+        return httpx.Response(200, json={"meta": META, "data": [_row("a", "99.00", "99.00")]})
+
+    (row,) = server.cheapest("semaglutide", client=_client(handler))["results"]
+    assert "price_conditions" not in row
+    assert all(v not in (None, "") for v in row.values())
+
+
+def _drug_row(slug):
+    row = _row("x", "99.00", "99.00")
+    row["drug"] = {"slug": slug, "name": slug.title()}
+    return row
+
+
+def test_unknown_drug_lists_the_priced_drugs():
+    def handler(request):
+        if request.url.params.get("drug"):
+            return httpx.Response(200, json={"meta": META, "data": []})
+        rows = [_drug_row(s) for s in ("wegovy", "oral-semaglutide", "semaglutide", "tirzepatide")]
+        return httpx.Response(200, json={"meta": META, "data": rows})
+
+    out = server.cheapest("ozempik", client=_client(handler))
+    assert out["accepted_drugs"] == ["oral-semaglutide", "semaglutide", "tirzepatide", "wegovy"]
+
+
+def test_known_drug_without_a_match_says_so():
+    def handler2(request):
+        if request.url.params.get("drug"):
+            return httpx.Response(200, json={"meta": META, "data": []})
+        return httpx.Response(200, json={"meta": META, "data": [_drug_row("wegovy")]})
+
+    out = server.cheapest("wegovy", term="12", client=_client(handler2))
+    assert out["rows_found"] == 0
+    assert "accepted_drugs" not in out
+
+
+def test_unknown_provider_lists_the_slugs():
+    def handler(request):
+        if request.url.path.endswith("/providers/"):
+            return httpx.Response(200, json=PROVIDERS)
+        return httpx.Response(200, json={"meta": META, "data": []})
+
+    out = server.provider_prices("nobody", client=_client(handler))
+    assert out["found"] is False
+    assert out["accepted_providers"] == ["mondae", "ro"]
+
+
+def test_every_tool_is_read_only_and_not_destructive():
+    import asyncio
+
+    tools = asyncio.run(server.server.list_tools())
+    assert {t.name for t in tools} == {"get_cheapest", "get_provider_prices", "list_offers_ending"}
+    for tool in tools:
+        assert tool.annotations.read_only_hint is True
+        assert tool.annotations.destructive_hint is False

@@ -16,9 +16,11 @@ assistant query those prices through the public read-only API at
 
 | Tool | What it returns |
 |---|---|
-| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The lowest-priced eligible plans for a drug in the VerifiedDose dataset, in the API's order: a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known are listed separately, in API order. Insurance-only and microdose plans are left out. |
-| `get_provider_prices(provider)` | One provider's prices, its membership fee and the regulatory findings VerifiedDose publishes, each with its date and primary source. |
-| `list_offers_ending(date=None)` | Dated terms that end or change on or after a date, such as a temporary price or a savings card, each with its source. Returns the API's offer records and source links; the figure and its terms are on the linked guide. |
+| `get_cheapest(drug, term="month-to-month", compounded=None, limit=5)` | The lowest-priced eligible plans for a drug in the VerifiedDose dataset, in the API's order: a year at standing rates, medication plus a verified membership fee. Rows where only the medication price is known are listed separately, in API order. Insurance-only and microdose plans are left out. `limit` is 1 to 25 per list; `rows_found` counts the matching rows the API returned and `rows_shown` the ones listed. An unknown drug returns the accepted drug slugs. |
+| `get_provider_prices(provider)` | One provider's prices, its membership fee and the regulatory findings VerifiedDose publishes, each with its date and primary source. An unknown slug returns the accepted slugs. |
+| `list_offers_ending(date=None, limit=5)` | Dated terms that end or change on or after a date, such as a temporary price or a savings card, each with its source. Returns the API's offer records and source links; the figure and its terms are on the linked guide. `limit` is 1 to 25. |
+
+All three tools are annotated read-only and non-destructive. Empty fields are left out of each row; each price keeps its `verified_on`, the fee's own date and the provider's `source_page`.
 
 Drug slugs include `semaglutide`, `tirzepatide`, `wegovy`, `zepbound` and `oral-semaglutide`.
 Provider slugs are the ones in the provider's URL on verifieddose.com, for example `ro` or
