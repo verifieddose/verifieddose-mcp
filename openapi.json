@@ -496,7 +496,8 @@
           "one_time_fee",
           "drugs_priced",
           "prices_count",
-          "regulatory_flags"
+          "regulatory_flags",
+          "related_letter"
         ],
         "properties": {
           "name": {
@@ -637,6 +638,36 @@
                   "type": "string",
                   "format": "uri"
                 }
+              }
+            }
+          },
+          "related_letter": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "An FDA letter addressed to another company that shares an address or a redirect with this provider, where we have not established a link. Not a finding about the provider.",
+            "required": [
+              "statement",
+              "source_url",
+              "evidence_url",
+              "checked_on"
+            ],
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "source_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date"
               }
             }
           }

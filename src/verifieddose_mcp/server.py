@@ -42,7 +42,7 @@ server = MCPServer(
     title="VerifiedDose GLP-1 telehealth prices",
     instructions=INSTRUCTIONS,
     website_url="https://verifieddose.com/data/",
-    version="0.1.2",
+    version="0.1.3",
 )
 
 # Every tool only reads the public API (0.1.2, as the hosted server at verifieddose.com/mcp).
@@ -54,7 +54,7 @@ def _client() -> httpx.Client:
     return httpx.Client(
         base_url=API_URL,
         timeout=TIMEOUT,
-        headers={"User-Agent": "verifieddose-mcp/0.1.2 (+https://verifieddose.com/data/)"},
+        headers={"User-Agent": "verifieddose-mcp/0.1.3 (+https://verifieddose.com/data/)"},
     )
 
 
@@ -212,6 +212,10 @@ def provider_prices(provider: str, client: httpx.Client | None = None) -> dict:
         "membership_fee": match["membership_fee"],
         "membership_fee_status": match["membership_fee_status"],
         "regulatory_flags": match["regulatory_flags"],
+        # As the API gives it, null included (0.1.3): an FDA letter to another company whose link
+        # to this provider is not established. An empty regulatory_flags beside it is not a clean
+        # record.
+        "related_letter": match.get("related_letter"),
         "prices": [_price(row) for row in prices["data"]],
         "credit": CREDIT,
     }
@@ -246,6 +250,9 @@ def get_cheapest(
 @server.tool(annotations=READ_ONLY)
 def get_provider_prices(provider: str) -> dict:
     """One provider's prices, membership fee and published regulatory findings.
+
+    related_letter, when not null, is an FDA letter addressed to another company; its statement
+    says what is and is not established. Never report it as a letter to this provider.
 
     provider: the provider's slug on verifieddose.com, e.g. "ro", "hims", "mochi-health".
     An unknown slug lists the accepted ones.

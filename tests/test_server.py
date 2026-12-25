@@ -166,3 +166,42 @@ def test_every_tool_is_read_only_and_not_destructive():
     for tool in tools:
         assert tool.annotations.read_only_hint is True
         assert tool.annotations.destructive_hint is False
+
+
+def _provider(**extra):
+    return {
+        "name": "Example",
+        "slug": "example",
+        "url": "https://verifieddose.com/providers/example/",
+        "status": "active",
+        "membership_fee": None,
+        "membership_fee_status": "not established",
+        "regulatory_flags": [],
+        **extra,
+    }
+
+
+def _provider_client(record):
+    def handler(request):
+        data = [record] if request.url.path.endswith("/providers/") else []
+        return httpx.Response(200, json={"meta": META, "data": data})
+
+    return _client(handler)
+
+
+def test_related_letter_is_passed_through_unchanged():
+    letter = {
+        "statement": "An FDA warning letter is addressed to Other LLC. It does not name Example.",
+        "source_url": "https://www.fda.gov/letter",
+        "evidence_url": "https://example.test/terms",
+        "checked_on": "2026-12-25",
+    }
+    out = server.provider_prices("example", client=_provider_client(_provider(related_letter=letter)))
+    assert out["related_letter"] == letter
+    assert out["regulatory_flags"] == []
+
+
+def test_related_letter_is_null_when_there_is_none():
+    for record in (_provider(related_letter=None), _provider()):
+        out = server.provider_prices("example", client=_provider_client(record))
+        assert out["related_letter"] is None
